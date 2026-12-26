@@ -1,0 +1,22 @@
+body {color:#213b49; font-family:system-ui,sans-serif; line-height:1.68}
+main {padding-bottom:5rem}
+#title-block-header {border-top:5px solid #006c72; padding-top:1.6rem}
+h1.title {font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.08;letter-spacing:-.035em}
+h1,h2,strong {color:#102e40}
+h1:not(.title) {font-size:1.85rem;border-top:1px solid #d2e1e4;padding-top:1.4rem;margin-top:3rem}
+h2 {font-size:1.32rem;border:0}
+a, #TOC a.active, .subtitle {color:#006c72!important}
+#TOC {font-size:.88rem;line-height:1.42}
+#TOC li {margin-bottom:.8rem}
+details {background:#f2f7f8;border-radius:5px;padding:.65rem 1rem;font-size:.9rem}
+summary {color:#00646a;font-weight:600}
+figure {margin:2rem 0}
+figcaption {font-size:.89rem;color:#48606f!important}
+table {font-size:.92rem;font-variant-numeric:tabular-nums}
+thead {background:#edf5f5}
+@media(max-width:600px){
+body {font-size:16px}
+h1:not(.title) {font-size:1.48rem}
+table {font-size:.8rem}
+.table>:not(caption)>*>* {padding:.42rem .24rem}
+}
