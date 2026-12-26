@@ -50,6 +50,11 @@ print(df.groupby('year').date.agg(['min','max','nunique','size']))
 df = df[df.type.isin(['1 - Fire','7 - False Alarm & False Call'])].copy()
 df['y'] = df.type.str.startswith('7').astype(int)
 print('eligible',df.groupby('year').y.agg(['sum','size']),df.x.isna().sum())
+# Count both categories before any spatial or complete-case exclusion.
+quarter = df.groupby(['year', df.date.dt.quarter.rename('quarter')]).y.agg(['sum','size'])
+assert set(quarter.index) == {(y,q) for y in (2024,2025) for q in range(1,5)}
+print(quarter, quarter.groupby(level='quarter').sum())
+quarter.to_csv(c/'quarters.csv')
 df = df.dropna(subset=['x','lat'])
 
 events = g.GeoDataFrame(df,geometry=g.points_from_xy(df.x,df.lat),crs=4326).to_crs(26918)

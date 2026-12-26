@@ -1,22 +1,74 @@
-body {color:#213b49; font-family:system-ui,sans-serif; line-height:1.68}
-main {padding-bottom:5rem}
-#title-block-header {border-top:5px solid #006c72; padding-top:1.6rem}
-h1.title {font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.08;letter-spacing:-.035em}
-h1,h2,strong {color:#102e40}
-h1:not(.title) {font-size:1.85rem;border-top:1px solid #d2e1e4;padding-top:1.4rem;margin-top:3rem}
-h2 {font-size:1.32rem;border:0}
-a, #TOC a.active, .subtitle {color:#006c72!important}
-#TOC {font-size:.88rem;line-height:1.42}
-#TOC li {margin-bottom:.8rem}
-details {background:#f2f7f8;border-radius:5px;padding:.65rem 1rem;font-size:.9rem}
-summary {color:#00646a;font-weight:600}
-figure {margin:2rem 0}
-figcaption {font-size:.89rem;color:#48606f!important}
-table {font-size:.92rem;font-variant-numeric:tabular-nums}
-thead {background:#edf5f5}
-@media(max-width:600px){
-body {font-size:16px}
-h1:not(.title) {font-size:1.48rem}
-table {font-size:.8rem}
-.table>:not(caption)>*>* {padding:.42rem .24rem}
+﻿/* Quiet typography keeps color available for the evidence. */
+:root { --ink:#282929; --muted:#606567; --line:#dedfdc; --accent:#92472f; }
+body, h1,h2,h3, .title,.subtitle,.quarto-title-meta, #TOC {
+  font-family:"Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color:var(--ink);
+}
+body {font-size:17px;line-height:1.72}
+main {min-width:0; padding-bottom:4rem}
+#title-block-header {padding-top:1.6rem; margin-bottom:1.25rem}
+.title {font-size:clamp(2rem,4vw,2.85rem); font-weight:650; line-height:1.12;letter-spacing:-.035em}
+.subtitle {font-size:1.08rem;color:var(--muted);margin-top:.85rem}
+.quarto-title-meta-heading {font-size:.68rem!important; letter-spacing:.11em}
+.quarto-title-meta-contents {font-size:.9rem!important}
+h1:not(.title) {font-size:1.72rem;letter-spacing:-.022em; margin:3rem 0 1.25rem;line-height:1.25}
+h2 {font-size:1.25rem;font-weight:600;letter-spacing:-.012em;border:0;margin-top:2.15rem}
+main p {max-width:72ch; margin:0 0 1.08rem}
+main .lead p {font-size:1.22rem;line-height:1.6;font-weight:400;max-width:62ch}
+a, #TOC a.active {color:var(--accent)!important}
+#TOC .nav-link {color:#616566!important;line-height:1.4;padding-top:.35rem;padding-bottom:.35rem}
+#TOC a.active {border-left-color:var(--accent)!important}
+details.code-fold {margin:.2rem 0 .7rem}
+details summary, #quarto-code-tools-source {font-size:.81rem;color:var(--muted)}
+details summary:hover {color:var(--accent)}
+.cell,.cell-output-display {min-width:0;max-width:100%}
+.cell {margin:1.1rem 0}
+.chart {max-width:100%;margin:0 auto}
+.chart-title {font-weight:600;font-size:1rem;line-height:1.35;margin:.9rem 0 .15rem}
+.chart-note {font-size:.84rem;color:var(--muted);line-height:1.5;margin:.4rem 0 1.6rem}
+table {font-size:.9rem;font-variant-numeric:tabular-nums}
+.chart {margin:1.9rem auto 0;font-size:14px;font-variant-numeric:tabular-nums}
+.chart-title {margin-bottom:1rem}
+.chart button {border:0;font:inherit;cursor:pointer;padding:0;color:white;background:#227e94}
+.chart button.selected,.chart button:focus-visible {outline:2px solid #a54929;outline-offset:2px;z-index:2}
+.mix,.ends,.scale {display:flex;justify-content:space-between}
+.mix button {height:51px;font-weight:600;background:#11677e}
+.mix button+button {background:#edc3aa;color:#502c20}
+.ends {margin-top:4px}
+.quarters {position:relative;margin:2rem 0 2.4rem 3rem;height:210px;display:flex;align-items:end;justify-content:space-around}
+.quarters button {position:relative;width:14%;max-width:84px}
+.quarters button.selected {background:#06485f}
+.quarters button>* {position:absolute;left:50%;transform:translateX(-50%);color:var(--ink)}
+.quarters b {bottom:100%;padding-bottom:2px;font-weight:600}
+.quarters button span {top:100%;padding-top:5px}
+.tick {position:absolute;width:100%;border-top:1px solid #e2e7ea;color:var(--muted);pointer-events:none}
+.tick span {position:absolute;right:calc(100% + 8px);transform:translateY(-55%)}
+.key {display:flex;flex-wrap:wrap;gap:.35rem 1rem;color:#43494c}
+.key span {display:flex;align-items:center;gap:5px;white-space:nowrap}
+.key i {width:22px;height:14px;border:1px solid #0001}
+.key span:nth-child(6) i {background:repeating-linear-gradient(135deg,#fafafa 0 3px,#878e91 3px 5px)!important}
+.geoview {position:relative;margin:.7rem auto;max-width:570px}
+.geoview svg {width:100%;display:block}
+.geoview g path {stroke:white;stroke-width:.65px;vector-effect:non-scaling-stroke;cursor:pointer}
+.geoview g path.selected {stroke:#ad451b;stroke-width:2.5px}
+.geoview label {position:absolute;right:0;bottom:2%;color:var(--muted)}
+.geoview select {display:block;font:inherit;color:var(--ink);border:1px solid #ccd3d3;background:white;padding:.25em}
+.scores {--label:14rem;--score:4rem}
+.scores button {width:100%;display:grid;grid-template-columns:var(--label) 1fr var(--score);align-items:center;text-align:left;background:white;color:var(--ink);padding:.6rem 0}
+.scores i {height:4px;background:linear-gradient(to right,#8bbfcf var(--position),#e6edef var(--position));position:relative}
+.scores i:before {content:"";position:absolute;top:50%;left:var(--position);transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#11677e}
+.scores b {text-align:right}
+.scale {margin:0 var(--score) 0 var(--label);font-size:13px;color:var(--muted)}
+.scale span {width:0;display:flex;justify-content:center}
+#readout {position:fixed;z-index:9999;pointer-events:none;color:white;background:#15343e;font:14px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif;padding:9px 14px;border-radius:5px;box-shadow:0 2px 8px #1232;max-width:calc(100vw - 16px)}
+#readout strong {color:white}
+@media(max-width:650px){
+ body{font-size:16px} #title-block-header {padding-top:.75rem}
+ h1:not(.title){font-size:1.45rem;margin-top:2.2rem}
+ table,.chart-note{font-size:.8rem}
+ .table>:not(caption)>*>* {padding:.42rem .24rem}
+ .scores {--label:1rem;--score:3.6rem}
+ .scores button span {grid-column:1/4}
+ .scores i {grid-column:2}
+ .key {font-size:13px;gap:.25rem .65rem}
 }

@@ -10,22 +10,22 @@ format:
     embed-resources: true
     toc: true
     toc-depth: 1
-    toc-location: left
+    page-layout: article
     toc-title: "On this page"
     code-fold: true
     code-overflow: wrap
-    lightbox: true
     link-external-newwindow: true
     fig-cap-location: bottom
     grid:
-      sidebar-width: 245px
-      body-width: 810px
-      margin-width: 130px
+      body-width: 780px
+      margin-width: 230px
 ---
 
 # 01 · Overview
 
+::: {.lead}
 Of the 78,428 Philadelphia records classified as either a fire or a false alarm in 2024–2025, **77.2% were false alarms**. The mix varied sharply across the city. How much of that variation carried over from one year to the next?
+:::
 
 I trained three logistic regressions on 2024 records and tested them on 2025. Adding neighborhood characteristics raised ROC-AUC from **0.5410 to 0.6664**. Calendar and distance variables added little. Even the expanded model frequently assigned high false-alarm probabilities to fires.
 
@@ -35,7 +35,7 @@ The unit is one incident record. The estimate is conditional on the record event
 
 ## Which records count?
 
-The [Philadelphia Fire Department’s Stat360 layer](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/stat360_fire_incidents/FeatureServer/0) contains **123,672 distinct record IDs** for January 1, 2024 through December 31, 2025. I used the two complete calendar years in the December 26, 2026 extract. In the same layer, 4,818 of 4,819 records for 2026 lacked a category. The city also publishes a [separate NERIS series](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/stat360_neris_fire_incidents/FeatureServer/0). I did not combine reporting systems.
+The Philadelphia Fire Department’s Stat360 layer contains **123,672 distinct record IDs** for January 1, 2024 through December 31, 2025. I used the two complete calendar years in the December 26, 2026 extract. In the same layer, 4,818 of 4,819 records for 2026 lacked a category. The city also publishes a separate NERIS series. I did not combine reporting systems.
 
 The positive class is **7 · False Alarm & False Call** (60,542), which includes accidental activations and system malfunctions. The comparison class is **1 · Fire** (17,886), including outdoor fires. I excluded 45,244 other or uncoded records, including good-intent calls and category 2 overpressure or explosion incidents. This follows the original filtering code, which excluded category 2 despite the earlier narrative.
 
@@ -69,21 +69,63 @@ counts = events.groupby('GEOID').y.agg(['sum','size'])
 
 The intended prediction point is when an incident has a recorded time and location, before its final classification. I excluded the final incident description and all outcome codes from the predictors. Some contextual data survive only as snapshots, so this is a **retrospective test**.
 
-**Incident time and location.** I used the date as published in UTC for weekend and calendar quarter. Each day receives the last complete [Iowa Environmental Mesonet PHL observation](https://mesonet.agron.iastate.edu/request/download.phtml) in the four hours before 00:00 UTC. Temperature (°F), hourly precipitation (inches, trace set to zero) and wind speed (knots) therefore precede every incident that day. This avoids using a later same-day reading but misses weather changes during the day. UTC dates can differ from local dates.
+**Incident time and location.** I used the date as published in UTC for weekend and calendar quarter. Each day receives the last complete Iowa Environmental Mesonet PHL observation in the four hours before 00:00 UTC. Temperature (°F), hourly precipitation (inches, trace set to zero) and wind speed (knots) therefore precede every incident that day. This avoids using a later same-day reading but misses weather changes during the day. UTC dates can differ from local dates.
 
-Distances use UTM zone 18N. I measured straight-line kilometers to City Hall and flagged points within 333.3 meters of any of 69 [fire facilities](https://opendataphilly.org/datasets/fire-department-facilities/). The original buffer expression was 100 / 0.3 meters, despite a variable name suggesting 200 meters. The facility snapshot cannot confirm which stations were operating on a particular date.
+Distances use UTM zone 18N. I measured straight-line kilometers to City Hall and flagged points within 333.3 meters of any of 69 fire facilities. The original buffer expression was 100 / 0.3 meters, despite a variable name suggesting 200 meters. The facility snapshot cannot confirm which stations were operating on a particular date.
 
-**Tract characteristics.** Each point inherits the attributes of its containing [2023 Census tract](https://www2.census.gov/geo/tiger/TIGER2023/TRACT/). The [2019–2023 ACS five-year tables](https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/) supply median household income, the share of adults 25+ whose highest degree is a bachelor's, the Black-alone population share and unemployment among the civilian labor force. These pooled estimates describe areas. They reveal nothing about an individual caller. The 2023 vintage was unavailable for much of the training period.
+**Tract characteristics.** Each point inherits the attributes of its containing 2023 Census tract. The 2019–2023 ACS five-year tables supply median household income, the share of adults 25+ whose highest degree is a bachelor's, the Black-alone population share and unemployment among the civilian labor force. These pooled estimates describe areas. They reveal nothing about an individual caller. The 2023 vintage was unavailable for much of the training period.
 
-**Alarm certificates.** I matched archived [building footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0) by BIN to the structure ID in the [L&I certification summary](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/BUILDING_CERT_SUMMARY/FeatureServer/0). The 26,312 matches produced 26,329 footprint–tract pairs because a footprint can cross a boundary. Each tract's numerator counts active fire-alarm statuses. The denominator includes **all matched footprints**, even those with blank alarm status. This measures coverage and status together. It cannot establish compliance at the incident address. The archived summary has no as-of history and may reflect later changes.
+**Alarm certificates.** I matched archived building footprints by BIN to the structure ID in the L&I certification summary. The 26,312 matches produced 26,329 footprint–tract pairs because a footprint can cross a boundary. Each tract's numerator counts active fire-alarm statuses. The denominator includes **all matched footprints**, even those with blank alarm status. This measures coverage and status together. It cannot establish compliance at the incident address. The archived summary has no as-of history and may reflect later changes.
 
-# 03 · Where False Alarms Occur
+# 03 · Incident mix & spatial patterns
 
-![False alarms as a share of fires plus false alarms by census tract, 2024–2025. Hatching marks fewer than 30 eligible records. White marks zero. Select the map to enlarge.](figures/false-alarm-map.png){fig-alt="Philadelphia tract map with high false-alarm shares near Center City and lower shares to the northeast of the center."}
+## How often were records classified as false alarms?
+
+::: {.chart}
+::: {.chart-title}
+Fires and false alarms as a share of the two-category sample
+:::
+
+{{< include .cache/mix.md >}}
+
+::: {.chart-note}
+Philadelphia Stat360, 2024–2025. The bar represents all 78,428 records coded as fire or false alarm, including those without a tract match. Hover or tap a segment for counts.
+:::
+:::
+
+## How did the share vary by quarter?
+
+::: {.chart}
+::: {.chart-title}
+False alarms as a percentage of fires and false alarms by quarter
+:::
+
+{{< include .cache/season.md >}}
+
+::: {.chart-note}
+Philadelphia Stat360, 2024–2025. Each quarter pools records from both complete years using UTC dates. Percentages divide false alarms by all eligible records in that quarter.
+:::
+:::
+
+The share peaked in Q3 at **81.1%**, up from 74.5% in Q1. Q4 had the most false alarms (19,256), but it also had the largest denominator (25,463). Its share was 75.6%. Two years offer limited evidence of a recurring seasonal pattern.
+
+## Spatial pattern
+
+::: {.chart}
+::: {.chart-title}
+False alarms as a share of fires and false alarms by census tract
+:::
+
+{{< include .cache/spatial.md >}}
+
+::: {.chart-note}
+Philadelphia Stat360, 2024–2025 · Census TIGER/Line 2023. Each tract's denominator includes both eligible categories among the 78,263 mapped records. Darker blue means a higher share. Hatching replaces rate colors for 1–29 records. Gray indicates no eligible records. Hover, tap or select a tract to inspect its counts.
+:::
+:::
 
 Among the 403 tracts with at least 30 records, the middle half ranged from **69.3% to 87.0%**. Two tracts illustrate why the denominator matters. Tract 12.03 had 116 false alarms among 118 records. Tract 177.01 had 92 among 682. The counts of false alarms were fairly close, yet their shares were 98.3% and 13.5%.
 
-A high share can arise where fires are scarce. The map measures incident mix, so it cannot identify the highest workload per resident or building. I suppressed four small denominators because a few calls could change their rates sharply. One tract had no eligible records. The display rule does not exclude otherwise complete records from modeling.
+A high share can arise where fires are scarce. The map measures incident mix, so it cannot identify the highest workload per resident or building. I withheld rate colors for four small denominators because a few calls could change their rates sharply. One tract had no eligible records. The display rule does not exclude otherwise complete records from modeling.
 
 # 04 · Modeling & Validation
 
@@ -95,7 +137,19 @@ Each model uses an unweighted logistic regression with an intercept. Each step k
 
 The original analysis scored each fit on its own estimation rows and separately ran random five-fold validation for M3. Here all three fits stop at December 2024. **Every score below comes from the same 2025 holdout.** Places can recur across years, so the test measures transfer across time within Philadelphia.
 
-![ROC-AUC on 39,922 held-out records. A score of 0.6664 means the model ranks a randomly selected false alarm above a randomly selected fire about two times in three, giving ties half credit.](figures/model-comparison.png){fig-alt="Test ROC-AUC is 0.5410 for M1, 0.6664 for M2 and 0.6659 for M3."}
+::: {.chart}
+::: {.chart-title}
+ROC-AUC on the 2025 holdout · 0.50 indicates chance ranking
+:::
+
+{{< include .cache/auc.md >}}
+
+::: {.chart-note}
+Linked Stat360 sample, 39,922 test records. All models were trained on 2024 data. Hover or tap each row for its AUC and Brier score.
+:::
+:::
+
+An AUC of 0.6664 means M2 ranks a randomly selected false alarm above a randomly selected fire about two times in three, giving ties half credit.
 
 The **Brier score** averages squared probability errors. Lower is better. Assigning everyone the training share gives 0.1679. M1 scores 0.1680, M2 scores 0.1560 and M3 scores 0.1562. M2 improves both ranking and probability error. Its AUC advantage over M3 is under 0.001, too small to claim a reliable difference from one split.
 
@@ -144,12 +198,10 @@ Tract characteristics can reflect building use, alarm coverage and differences i
 
 The strongest evidence here concerns how the mix of recorded incidents varies across neighborhoods. Dispatchers face a wider set of calls, before anyone knows whether a record belongs in this sample. Operational use would require time-stamped inputs, evaluation across all incoming calls and a separate review of safety and unequal error rates.
 
+## Sources & code
+
+[Philadelphia Fire Department’s Stat360 layer](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/stat360_fire_incidents/FeatureServer/0) · [separate NERIS series](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/stat360_neris_fire_incidents/FeatureServer/0) · [Iowa Environmental Mesonet PHL observation](https://mesonet.agron.iastate.edu/request/download.phtml) · [fire facilities](https://opendataphilly.org/datasets/fire-department-facilities/) · [2023 Census tract](https://www2.census.gov/geo/tiger/TIGER2023/TRACT/) · [2019–2023 ACS five-year tables](https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/) · [building footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0) · [L&I certification summary](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/BUILDING_CERT_SUMMARY/FeatureServer/0)
+
 [Source code and reproduction instructions](https://github.com/MingC404/philadelphia-false-alarm-prediction)
 
-<script>
-// Use the embedded image for magnification when the HTML travels alone.
-document.querySelectorAll('figure a.lightbox img').forEach(img => {
-  img.parentElement.dataset.type = 'image';
-  img.parentElement.href = img.src;
-});
-</script>
+<script src="charts.js"></script>
